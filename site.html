@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Вопросы-Ответы</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #000;
+            color: #fff;
+            line-height: 1.4;
+            padding: 10px;
+            max-width: 448px;
+            margin: 0 auto;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            width: 100%;
+            padding: 5px;
+        }
+        
+        .questions-list {
+            margin-top: 5px;
+        }
+        
+        .question-item {
+            background-color: #1c1c1e;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            border-left: 4px solid #0a84ff;
+        }
+        
+        .question-header {
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .question-title {
+            font-size: 16px;
+            font-weight: 500;
+            flex: 1;
+        }
+        
+        .toggle-icon {
+            color: #0a84ff;
+            font-size: 18px;
+            transition: transform 0.3s ease;
+            flex-shrink: 0;
+            margin-left: 10px;
+        }
+        
+        .answer-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            background-color: #2c2c2e;
+        }
+        
+        .answer-text {
+            padding: 15px;
+            font-size: 15px;
+            color: #ddd;
+            border-top: 1px solid #333;
+            white-space: normal;
+            overflow-wrap: break-word;
+        }
+        
+        .question-item.active .toggle-icon {
+            transform: rotate(180deg);
+        }
+        
+        .question-item.active .answer-content {
+            max-height: 2000px; /* Увеличил для полного отображения ответов */
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            margin-top: 15px;
+        }
+        
+        .control-btn {
+            background-color: #333;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        
+        /* Адаптация для очень маленьких экранов */
+        @media (max-width: 400px) {
+            body {
+                padding: 8px;
+            }
+            
+            .question-header {
+                padding: 12px;
+            }
+            
+            .question-title {
+                font-size: 15px;
+            }
+            
+            .answer-text {
+                padding: 12px;
+                font-size: 14px;
+            }
+            
+            .control-btn {
+                padding: 8px 16px;
+                font-size: 13px;
+            }
+        }
+        
+        /* Темная тема по умолчанию */
+        @media (prefers-color-scheme: light) {
+            body {
+                background-color: #f2f2f7;
+                color: #000;
+            }
+            
+            .question-item {
+                background-color: #fff;
+                border-left-color: #007aff;
+            }
+            
+            .answer-content {
+                background-color: #f2f2f7;
+                border-top-color: #c7c7cc;
+            }
+            
+            .answer-text {
+                color: #333;
+            }
+            
+            .control-btn {
+                background-color: #e5e5ea;
+                color: #000;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="questions-list" id="questions-container">
+            <!-- Вопросы будут добавлены через JavaScript -->
+        </div>
+        
+        <div class="controls">
+            <button class="control-btn" id="collapse-all">Свернуть все</button>
+        </div>
+    </div>
+
+    <script>
+        // Данные вопросов и ответов
+        const questionsData = [
+            {
+                id: 1,
+                question: "1. Стандарты веб разработки",
+                answer: "Это единые правила написания кода, которые обеспечивают корректное отображение сайтов во всех браузерах и на разных устройствах. Стандарты включают правила именования файлов, структуру проекта, семантическую вёрстку, доступность и производительность. Соблюдение стандартов делает сайт кросс-браузерным и удобным для поддержки."
+            },
+            {
+                id: 2,
+                question: "2. Деятельность консорциума всемирной паутины W3C",
+                answer: "W3C (World Wide Web Consortium) — это международное сообщество, которое разрабатывает и утверждает стандарты для интернета. Они создают спецификации HTML, CSS, XML и других веб-технологий. Благодаря W3C все браузеры понимают код одинаково. Например, именно W3C утверждает новые версии HTML и CSS."
+            },
+            {
+                id: 3,
+                question: "3. Валидация кода html и css",
+                answer: "Это процесс проверки кода на наличие синтаксических ошибок и соответствие стандартам. Валидацию проводят с помощью онлайн-инструментов (валидатор W3C). Ошибками считаются: незакрытые теги, неправильная вложенность, несуществующие атрибуты. Валидный код лучше индексируется поисковиками и реже ломается в браузерах."
+            },
+            {
+                id: 4,
+                question: "4. Протокол HTTP",
+                answer: "HTTP (HyperText Transfer Protocol) — это правило передачи данных между браузером (клиентом) и сервером. Когда пользователь вводит адрес сайта, браузер отправляет HTTP-запрос. Сервер обрабатывает его и возвращает HTTP-ответ с кодом состояния (200 — успешно, 404 — не найдено, 500 — ошибка сервера). HTTPS — это защищённая версия с шифрованием."
+            },
+            {
+                id: 5,
+                question: "5. HTML. Формирование текста",
+                answer: "В HTML для оформления текста используются специальные теги. Заголовки — от >h1< (самый важный) до >h6< (самый мелкий). Абзацы — >p<. Жирный текст — >strong< или >b<. Курсив — >em< или >i<. Перенос строки — >br<. Горизонтальная линия — >hr<. Эти теги помогают структурировать текст и делать его читаемым."
+            },
+            {
+                id: 6,
+                question: "6. HTML. Формирование списков",
+                answer: "В HTML есть три вида списков. Маркированный (>ul<) — пункты отмечаются кружками. Нумерованный (>ol<) — пункты нумеруются по порядку. Список определений (>dl<) — состоит из термина (>dt<) и его описания (>dd<). Внутри списков пункты обозначаются тегом >li<. Списки можно вкладывать друг в друга."
+            },
+            {
+                id: 7,
+                question: "7. HTML. Формирование таблиц",
+                answer: "Таблица создаётся тегом >table<. Строки — >tr<. Ячейки заголовков — >th<. Обычные ячейки — >td<. Заголовок таблицы — >caption<. Группировка строк — >thead<, >tbody<, >tfoot<. Объединение ячеек: colspan (по горизонтали), rowspan (по вертикали). Таблицы используются для отображения структурированных данных."
+            },
+            {
+                id: 8,
+                question: "8. HTML. Ссылки и якоря",
+                answer: "Ссылка создаётся тегом >a< с атрибутом href. Внешняя ссылка: >a href='https:\\site.ru'<Текст>/a<. Внутренняя ссылка на другую страницу: href='page.html'. Якорь — ссылка на конкретное место внутри страницы. Сначала ставится якорь: >h2 id='section'<Раздел>/h2<. Затем ссылка на него: >a href='#section'<Перейти к разделу>/a<. Атрибут target='_blank' открывает ссылку в новой вкладке."
+            },
+            {
+                id: 9,
+                question: "9. HTML. Вставка изображений и медиа",
+                answer: "Изображение вставляется тегом >img<: >img src='путь_к_файлу.jpg' alt='описание'<. Атрибут alt обязателен — он показывает текст, если картинка не загрузилась. Видео — >video src='video.mp4' controls<>/video<. Аудио — >audio src='audio.mp3' controls<>/audio<. Для вставки видео с YouTube используется >iframe<."
+            },
+            {
+                id: 10,
+                question: "10. HTML. Элементы формы",
+                answer: "Форма создаётся тегом >form<. Основные элементы: текстовое поле (>input type='text'<), пароль (type='password'), email (type='email'), число (type='number'), переключатели (type='radio'), флажки (type='checkbox'), кнопка отправки (type='submit'), многострочный текст (>textarea<), выпадающий список (>select< и >option<). У каждого элемента должен быть атрибут name."
+            },
+            ,
+            {
+                id: 11,
+                question: "11. HTML. Валидация данных",
+                answer: "Это проверка данных, которые ввёл пользователь в форму, прямо в браузере. Встроенная HTML5-валидация использует атрибуты: required — поле обязательно для заполнения, minlength / maxlength — длина текста, min / max — диапазон чисел, pattern — проверка по шаблону, type='email' — проверка формата email. Валидация помогает пользователю сразу увидеть ошибку."
+            },
+            {
+                id: 12,
+                question: "12. HTML. Использование регулярных выражений при валидаци и формы",
+                answer: "Регулярное выражение (regex) — это шаблон для проверки строки. В HTML используется через атрибут pattern. Пример: pattern='[0-9]{11}'' — ровно 11 цифр. Пример для email: pattern='[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$''. В JavaScript регулярные выражения создаются через /шаблон/. Они нужны для проверки телефонов, email, паролей."
+            },
+            {
+                id: 13,
+                question: "13. Основные сведения о CSS",
+                answer: "CSS (Cascading Style Sheets) — язык для оформления внешнего вида страницы. CSS подключается тремя способами: отдельный файл (>link rel='stylesheet' href='style.css'<), внутри страницы (>style<), встроенно в тег (style='color: red;''). CSS состоит из селектора (что оформляем) и блока свойств (как оформляем): p { color: red; font-size: 16px; }."
+            },
+            {
+                id: 14,
+                question: "14. CSS. Позиционирование объектов на странице",
+                answer: "Свойство position управляет положением элемента. static — значение по умолчанию. relative — сдвиг относительно обычного места. absolute — позиционирование относительно ближайшего родителя с position не static. fixed — привязка к окну браузера (не двигается при прокрутке). sticky — прилипает при прокрутке. Координаты задаются через top, bottom, left, right."
+            },
+            {
+                id: 15,
+                question: "15. НТML. Семантическая разметка html5",
+                answer: "Семантическая разметка — использование тегов по их смыслу, а не по внешнему виду. Семантические теги: >header< (шапка), >nav< (навигация), >main< (главное содержание), >article< (статья), >section< (раздел), >aside< (боковая панель), >footer< (подвал), >time< (дата/время). Это улучшает доступность и SEO."
+            },
+            {
+                id: 16,
+                question: "16. CSS. Псевдоклассы",
+                answer: "Псевдокласс — состояние элемента, которое нельзя задать обычным селектором. Пишется через двоеточие: :hover (наведение мыши), :active (момент клика), :focus (элемент в фокусе), :visited (посещённая ссылка), :first-child (первый дочерний элемент), :nth-child(n) (n-й дочерний элемент). Пример: a:hover { color: red; }."
+            },
+            {
+                id: 17,
+                question: "17. CSS. Псевдоэлементы",
+                answer: "Псевдоэлемент создаёт «виртуальный» элемент, которого нет в HTML. Пишется через два двоеточия: ::before (добавляет содержимое перед элементом), ::after (после элемента), ::first-letter (первая буква), ::first-line (первая строка). Обязательно используют свойство content. Пример: p::before { content: '★ ''; }."
+            },
+            {
+                id: 18,
+                question: "18. CSS. Селекторы",
+                answer: "Селектор — это способ найти элемент на странице, чтобы применить к нему стили. Виды селекторов: по тегу (p), по классу (.класс), по ID (#id), по атрибуту ([type='text']), вложенные (.menu li), дочерние (.menu > li), соседние (h1 + p), универсальный (*), групповые (h1, h2, h3)."
+            },
+            {
+                id: 19,
+                question: "19. CSS. Анимация",
+                answer: "Анимация создаётся через @keyframes — шаги изменения свойств. Шаги задаются в процентах: 0% { opacity: 0; } 100% { opacity: 1; }. Подключение анимации: animation: название 2s infinite;. Свойства: animation-duration (длительность), animation-iteration-count (повторение), animation-delay (задержка)."
+            },
+            {
+                id: 20,
+                question: "20. CSS. Переходы",
+                answer: "Переход (transition) — плавное изменение свойства при его изменении. Синтаксис: transition: свойство длительность;. Пример: button { transition: background 0.3s; } button:hover { background: red; }. Можно указать все свойства: transition: all 0.3s;. Переходы работают с :hover, :focus, классами."
+            },
+            {
+                id: 21,
+                question: "21. CSS. Преобразование объектов (transform)",
+                answer: "Transform — изменение формы и положения элемента. Значения: translate(x, y) — сдвиг, scale(n) — масштабирование, rotate(deg) — поворот, skew(deg) — наклон, matrix() — всё вместе. Пример: transform: rotate(45deg) scale(1.5);. Часто используется с transition для создания эффектов."
+            },
+            {
+                id: 22,
+                question: "22. CSS. Адаптивный дизайн, технология flex",
+                answer: "Flexbox — технология для гибкого расположения элементов. Включается через display: flex. Основные свойства родителя: flex-direction (направление), justify-content (выравнивание по главной оси), align-items (по поперечной оси), flex-wrap (перенос). Для элементов: flex (коэффициент растяжения). Flex удобен для меню, карточек, центрирования."
+            },
+            {
+                id: 23,
+                question: "23. CSS. Адаптивный дизайн, технология grid",
+                answer: "Grid — технология для создания сетки (таблицы) с рядами и колонками. Включается через display: grid. Свойства: grid-template-columns — колонки, grid-template-rows — ряды, gap — отступы. Пример: grid-template-columns: repeat(3, 1fr); — три равные колонки. Grid лучше Flex для сложных макетов (галереи, доски объявлений)."
+            },
+            {
+                id: 24,
+                question: "24. Понятие препроцессора CSS",
+                answer: "Препроцессор — программа, которая расширяет возможности CSS, добавляя переменные, вложенность, функции и миксины. Популярные: Sass, Less, Stylus. Переменная в Sass: $main-color: blue;. Вложенность: .menu { li { color: red; } }. Препроцессор компилируется в обычный CSS, который понимают браузеры."
+            },
+            {
+                id: 25,
+                question: "25. JavaScript. Стандарт ECMA-262",
+                answer: "ECMA-262 — это официальный стандарт, по которому работает JavaScript. Он описывает синтаксис, типы данных, объекты, функции. Версии стандарта: ES6 (2015) — добавил классы, стрелочные функции, let/const, шаблонные строки. Новые версии выходят каждый год. Все браузеры следуют этому стандарту."
+            },
+            {
+                id: 26,
+                question: "26. JavaScript. Подключение скриптов к веб странице",
+                answer: "Скрипты подключаются тремя способами. Самый распространённый — отдельный файл: >script src='script.js'<>/script<. Внутри страницы: >script< || код >/script<. Встроенно: onclick='function()''. Атрибут defer — скрипт выполняется после загрузки HTML. async — асинхронно, не ждёт других. Скрипты лучше подключать перед закрывающим >/body<."
+            },
+            {
+                id: 27,
+                question: "27. JavaScript. Объект Window",
+                answer: "Window — это глобальный объект, представляющий окно браузера. Он доступен везде. Свойства: window.innerWidth (ширина экрана), window.innerHeight (высота). Методы: window.alert() — всплывающее окно, window.confirm() — подтверждение, window.prompt() — ввод текста, window.scrollTo() — прокрутка."
+            },
+            {
+                id: 28,
+                question: "28. JavaScript. Объект Document",
+                answer: "Document — объект, представляющий HTML-страницу. Через него мы получаем доступ к элементам. Основные методы: document.getElementById('id') — поиск по ID, document.querySelector('.class') — поиск по селектору, document.querySelectorAll('p') — поиск всех элементов, document.createElement('div') — создание элемента, document.body.appendChild(el) — добавление элемента."
+            },
+            {
+                id: 29,
+                question: "29. JavaScript. Объект Date",
+                answer: "Date — объект для работы с датой и временем. Создание: new Date() — текущая дата. Методы: getFullYear() (год), getMonth() (месяц от 0 до 11), getDate() (день месяца), getHours() (часы), getMinutes() (минуты), getSeconds() (секунды). getDay() — день недели (0 — воскресенье). set... — установка значений."
+            },
+            {
+                id: 30,
+                question: "30. JavaScript. Выполнение линейных алгоритмов в консоли",
+                answer: "Линейный алгоритм — команды выполняются последовательно, одна за другой. В консоли браузера (F12 → Console) можно писать код: let a = 5; let b = 3; let sum = a + b; console.log(sum);. Консоль удобна для быстрой проверки кода. Итог: ввод → вычисления → вывод результата."
+            },
+            {
+                id: 31,
+                question: "31. JavaScript. Циклы",
+                answer: "Цикл — многократное выполнение одного и того же кода. Виды: for (когда известно количество повторений — for (let i = 0; i < 10; i++)), while (повторяется, пока условие истинно), do...while (сначала выполнит, потом проверит), for...of (для массивов), for...in (для свойств объектов). break — выход из цикла, continue — переход к следующей итерации."
+            },
+            {
+                id: 32,
+                question: "32. JavaScript. Массивы и их методы",
+                answer: "Массив — список элементов: let arr = [1, 2, 3];. Основные методы: push() — добавить в конец, pop() — удалить с конца, shift() — удалить с начала, unshift() — добавить в начало, length — длина массива, forEach() — перебрать элементы, map() — создать новый массив, filter() — отфильтровать, find() — найти элемент, sort() — отсортировать."
+            },
+            {
+                id: 33,
+                question: "33. JavaScript. Работа с DOM",
+                answer: "DOM (Document Object Model) — дерево HTML-элементов. DOM-манипуляции: найти элемент (getElementById, querySelector), изменить содержимое (element.textContent, innerHTML), изменить стиль (element.style.color = 'red'), изменить атрибут (setAttribute('class', 'active')), добавить класс (classList.add()), удалить элемент (element.remove()), создать и добавить новый (createElement + appendChild)."
+            },
+            {
+                id: 34,
+                question: "34. JavaScript. Отложенные функции setTimeout и setInterval",
+                answer: "setTimeout — выполняет функцию один раз через указанное время. Синтаксис: setTimeout(() => { alert('Прошло 2 секунды'); }, 2000);. setInterval — выполняет функцию повторно через интервал: setInterval(() => { console.log('Каждую секунду'); }, 1000);. Остановка: clearTimeout(таймер) и clearInterval(таймер). Время указывается в миллисекундах (1000 мс = 1 секунда)."
+            },
+            {
+                id: 35,
+                question: "35. JavaScript. События клавиатуры и мыши",
+                answer: "События мыши: click — клик, dblclick — двойной клик, mouseenter / mouseleave — наведение и уход мыши, mousemove — движение мыши. События клавиатуры: keydown — нажатие клавиши, keyup — отпускание клавиши. Обработчик вешается через addEventListener: element.addEventListener('click', () => { ... });. У событий клавиатуры есть свойство event.key (какая клавиша нажата)."
+            },
+            {
+                id: 36,
+                question: "36. JavaScript. Запросы ajax",
+                answer: "AJAX (Asynchronous JavaScript and XML) — технология обмена данными с сервером без перезагрузки страницы. Современный способ — fetch API: fetch('https:\\api.example.com/data') .then(response => response.json()) .then(data => console.log(data));. Также можно использовать XMLHttpRequest. AJAX нужен для подгрузки данных (новости, товары, сообщения) без обновления страницы."
+            },
+            {
+                id: 37,
+                question: "37. JavaScript. Классы и объекты",
+                answer: "Класс — шаблон для создания объектов. Объект — экземпляр класса. Синтаксис класса: class Student { constructor(name, age) { this.name = name; this.age = age; } sayHello() { console.log('Привет!'); } }. Создание объекта: let student = new Student('Иван', 20);. Объект может содержать свойства (данные) и методы (функции внутри объекта)."
+            },
+            {
+                id: 38,
+                question: "38. Технология rest",
+                answer: "REST (Representational State Transfer) — архитектурный подход к созданию API. В REST данные передаются по HTTP с помощью методов: GET (получить данные), POST (отправить новые), PUT / PATCH (обновить), DELETE (удалить). URL-адрес обозначает ресурс (например, /users/5 — пользователь с ID 5). Ответы обычно в формате JSON. REST простой, понятный и самый популярный."
+            },
+            {
+                id: 39,
+                question: "39. Тестирование серверного api",
+                answer: "Это проверка того, что серверный API работает правильно и отвечает как нужно. Виды тестирования: ручное (через браузер или Postman), автоматическое (написание тестов, например, с фреймворком Jest). Проверяют: статус ответа (200, 404, 500), структуру данных (пришёл ли нужный JSON), обработку ошибок (правильный ответ на неверный запрос). API-тесты защищают от поломок при изменениях кода."
+            },
+            {
+                id: 40,
+                question: "40. Поиск и устранение ошибок в JavaScript",
+                answer: "Отладка (debugging) — процесс поиска и исправления ошибок. Инструменты: console.log() — вывод значений в консоль, console.error() — вывод ошибки, debugger — остановка выполнения кода, инструменты разработчика (F12 → Sources). Основные типы ошибок: синтаксические (неправильно написан код), логические (работает не так, как задумано), ошибки выполнения (обращение к несуществующему свойству). Для поиска читают сообщение ошибки и смотрят строку, где она возникла."
+            }
+        ];
+
+        // Состояние приложения
+        let openQuestions = new Set();
+        
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            const questionsContainer = document.getElementById('questions-container');
+            const collapseAllButton = document.getElementById('collapse-all');
+            
+            // Генерируем вопросы на странице
+            questionsData.forEach(q => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'question-item';
+                questionElement.id = `question-${q.id}`;
+                
+                questionElement.innerHTML = `
+                    <div class="question-header" data-id="${q.id}">
+                        <div class="question-title">${q.question}</div>
+                        <div class="toggle-icon">▼</div>
+                    </div>
+                    <div class="answer-content">
+                        <div class="answer-text">${q.answer}</div>
+                    </div>
+                `;
+                
+                questionsContainer.appendChild(questionElement);
+            });
+            
+            // Обработчик клика по вопросу
+            document.querySelectorAll('.question-header').forEach(header => {
+                header.addEventListener('click', function() {
+                    const questionId = parseInt(this.getAttribute('data-id'));
+                    const questionElement = document.getElementById(`question-${questionId}`);
+                    
+                    // Переключаем состояние вопроса
+                    if (openQuestions.has(questionId)) {
+                        openQuestions.delete(questionId);
+                        questionElement.classList.remove('active');
+                    } else {
+                        openQuestions.add(questionId);
+                        questionElement.classList.add('active');
+                        
+                        // Прокручиваем к открытому вопросу
+                        questionElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            });
+            
+            // Обработчик кнопки "Свернуть все"
+            collapseAllButton.addEventListener('click', function() {
+                document.querySelectorAll('.question-item.active').forEach(item => {
+                    item.classList.remove('active');
+                });
+                openQuestions.clear();
+            });
+            
+            // Добавляем обработчик для свайпов (для удобства на часах)
+            let touchStartX = 0;
+            let touchEndX = 0;
+            
+            document.addEventListener('touchstart', function(e) {
+                touchStartX = e.changedTouches[0].screenX;
+            });
+            
+            document.addEventListener('touchend', function(e) {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+            });
+            
+            function handleSwipe() {
+                const swipeThreshold = 50;
+                const diff = touchStartX - touchEndX;
+                
+                // Свайп влево (следующий вопрос)
+                if (Math.abs(diff) > swipeThreshold) {
+                    if (diff > 0) {
+                        // Свайп влево - открываем следующий вопрос
+                        const allQuestions = Array.from(document.querySelectorAll('.question-item'));
+                        const firstClosed = allQuestions.find(q => !q.classList.contains('active'));
+                        
+                        if (firstClosed) {
+                            const questionId = parseInt(firstClosed.id.split('-')[1]);
+                            firstClosed.classList.add('active');
+                            openQuestions.add(questionId);
+                            firstClosed.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
